@@ -5,7 +5,7 @@ using System.Text;
 
 namespace WNCApplicationFinal
 {
-    internal class ExcelManager
+    internal class ExcelData
     {
 
         public static void ExportInExcel(List<Order> allOrders, string putanjaDoFajla)
@@ -46,7 +46,7 @@ namespace WNCApplicationFinal
                     worksheet.Cell(red, 8).Value = "da";
 
                     int ukupnaSuma = order.OrderItems.Sum(item => item.TotalItemPrice);
-                    if (ukupnaSuma < 3000)
+                    if (ukupnaSuma < 2900)
                     {
                         ukupnaSuma += 330;
                     }
@@ -56,14 +56,18 @@ namespace WNCApplicationFinal
                     worksheet.Cell(red, 11).Value = "1";
                     worksheet.Cell(red, 12).Value = order.Tip;
 
-                    var allOrederItemsInOneCell = string.Join("  ", order.OrderItems.Select(art => $"{art.Name}  EAN:{art.Eancode}   mesto pakovanja: {art.PackagingPlace}   kolicina: {art.Quantity}  cena: {art.PricePerPiece} \n\n"));
+                    var allOrederItemsInOneCell = string.Join("  ", order.OrderItems.Select(art => $"{art.Name}  EAN: {art.Eancode}   mesto pakovanja: {art.PackagingPlace}   kolicina: {art.Quantity}  cena: {art.PricePerPiece} \n\n"));
                     worksheet.Cell(red, 13).Value = allOrederItemsInOneCell;
 
                     worksheet.Cell(red, 13).Style.Alignment.SetWrapText(true);
 
                     worksheet.Cell(red, 15).Value = order.WNCNumber;
 
-                    worksheet.Row(red).Height = 80;
+                    int numberOfItems = order.OrderItems.Count;
+                    int izracunataVisinaCelije = 40 + (numberOfItems * 25);
+
+                    worksheet.Row(red).Height = Math.Max(80, izracunataVisinaCelije);
+                    
 
                     red++;
                     redniBroj++;

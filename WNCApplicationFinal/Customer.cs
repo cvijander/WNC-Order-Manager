@@ -12,12 +12,12 @@
 
         public string Email { get; set; }
 
-        public Customer(string firstLastName, string adress, string city, string postalNumBer, string phoneNumber, string email)
+        public Customer(string firstLastName, string address, string city, string postalNumber, string phoneNumber, string email)
         {
             this.FirstLastName = firstLastName;
-            Address = adress;
+            Address = address;
             City = city;
-            PostalTNumber = postalNumBer;
+            PostalTNumber = postalNumber;
             PhoneNumber = phoneNumber;
             Email = email;
         }

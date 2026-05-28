@@ -4,7 +4,7 @@ using System.Text;
 
 namespace WNCApplicationFinal
 {
-    internal class WNCParser
+    internal class ExtractData
     {
         public static Customer ExtractCustomerData(string[] allLines)
         {
@@ -42,7 +42,7 @@ namespace WNCApplicationFinal
                 string currentLine = allLines[i].Trim();
 
 
-
+                // 1. STANDARDNI KUPCI (Fizička lica)
                 if (currentLine.Contains("Ime i Prezime:"))
                 {
                     fullName = currentLine.Replace("Ime i Prezime:", "").Trim();
@@ -54,6 +54,21 @@ namespace WNCApplicationFinal
                         fullName = allLines[i + 1].Trim();
                     }
                 }
+
+                // 2. FIRME (B2B) - Ovo je ono što nam je falilo!
+                if (currentLine.Contains("Firma i PIB:"))
+                {
+                    string firmaIPib = currentLine.Replace("Firma i PIB:", "").Trim();
+
+                    if (string.IsNullOrEmpty(firmaIPib) && (i + 1) < allLines.Length)
+                    {
+                        firmaIPib = allLines[i + 1].Trim();
+                    }
+                    // Dodajemo prefiks da bi glavni program znao da je ovo firma
+                    fullName = "FIRMA: " + firmaIPib;
+                }
+
+
 
                 if (currentLine.Contains("Adresa:"))
                 {
@@ -170,14 +185,27 @@ namespace WNCApplicationFinal
             {
                 for (int i = iPocetakArtikala; i < iUkupno; i += 6)
                 {
-                    if ((i + 5) < iUkupno)
+                    if ((i + 3) < iUkupno)
                     {
 
                         name = allLines[i].Trim();
                         eanCode = allLines[i + 1].Trim();
-                        packagingPlace = allLines[i + 2].Trim();
-                        pricePerItemString = allLines[i + 3].Trim();
-                        quantityString = allLines[i + 4].Trim();
+
+                        if (allLines[i+2].Contains("din."))
+                        {
+                            packagingPlace = "";
+                            pricePerItemString = allLines[i + 2].Trim();
+                            quantityString = allLines[i + 3].Trim();
+
+                            i = i - 1;
+                        }
+                        else
+                        {
+                            packagingPlace = allLines[i + 2].Trim();
+                            pricePerItemString = allLines[i + 3].Trim();
+                            quantityString = allLines[i + 4].Trim();
+                        }
+                       
 
 
                         pricePerItem = ConvertStringNumberToInt(pricePerItemString);
@@ -290,6 +318,66 @@ namespace WNCApplicationFinal
             string cenaPoKomaduFiltered = stringNumber.Replace(" din.", "").Replace(".", "").Trim();
             int cenaKomad = int.Parse(cenaPoKomaduFiltered);
             return cenaKomad;
+        }
+
+        public static string CirilicaULatinicu(string tekst)
+        {
+            if (string.IsNullOrEmpty(tekst)) return tekst;
+
+            var mapiranje = new Dictionary<char, string>
+    {
+       {'а', "a"}, {'б', "b"}, {'в', "v"}, {'г', "g"}, {'д', "d"}, {'ђ', "đ"},
+       {'е', "e"}, {'ж', "ž"}, {'з', "z"}, {'и', "i"}, {'ј', "j"}, {'к', "k"},
+       {'л', "l"}, {'љ', "lj"}, {'м', "m"}, {'н', "n"}, {'њ', "nj"}, {'о', "o"},
+       {'п', "p"}, {'р', "r"}, {'с', "s"}, {'т', "t"}, {'ћ', "ć"}, {'у', "u"},
+       {'ф', "f"}, {'х', "h"}, {'ц', "c"}, {'ч', "č"}, {'џ', "dž"}, {'ш', "š"},
+
+        // Velika slova
+        {'А', "A"}, {'Б', "B"}, {'В', "V"}, {'Г', "G"}, {'Д', "D"}, {'Ђ', "Đ"},
+        {'Е', "E"}, {'Ж', "Ž"}, {'З', "Z"}, {'И', "I"}, {'Ј', "J"}, {'К', "K"},
+        {'Л', "L"}, {'Љ', "Lj"}, {'М', "M"}, {'Н', "N"}, {'Њ', "Nj"}, {'О', "O"},
+        {'П', "P"}, {'Р', "R"}, {'С', "S"}, {'Т', "T"}, {'Ћ', "Ć"}, {'У', "U"},
+        {'Ф', "F"}, {'Х', "H"}, {'Ц', "C"}, {'Ч', "Č"}, {'Џ', "Dž"}, {'Ш', "Š"}
+     };
+
+            string rezultat = "";
+            foreach (char c in tekst)
+            {
+                if (mapiranje.ContainsKey(c))
+                {
+                    rezultat += mapiranje[c];
+
+                }
+                else
+                {
+                    rezultat += c;
+                }
+            }
+            return rezultat;
+
+
+        }
+
+        public static string ProveriGreskuUPakovanju(string nazivArtikla, int kolicina)
+        {
+            string naziv = nazivArtikla.ToLower();
+            int velicinaPakovanja = 1;
+
+            if (naziv.Contains("pak2")) velicinaPakovanja = 2;
+            else if (naziv.Contains("pak4")) velicinaPakovanja = 4;
+            else if (naziv.Contains("pak6")) velicinaPakovanja = 6;
+            else if (naziv.Contains("pak8")) velicinaPakovanja = 8;
+            else if (naziv.Contains("pak10")) velicinaPakovanja = 10;
+
+            if (velicinaPakovanja > 1)
+            {
+                if (kolicina % velicinaPakovanja != 0)
+                {
+                    return $"[LOGISTIKA] Artikal se prodaje kao PAKOVANJE OD {velicinaPakovanja} kom, a kupac je poručio {kolicina} kom!(Nije deljivo)";
+                }
+            }
+
+            return null;
         }
 
 
