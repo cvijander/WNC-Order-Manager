@@ -54,6 +54,38 @@
                 Environment.Exit(0);
             }
 
+            // zastita da umesto da se vidi sta se kuca budu zvezdice 
+
+                             string userString = "";
+                 ConsoleKeyInfo key;
+
+                 do
+                 {
+                     key = Console.ReadKey(true);
+
+                     if (key.Key != ConsoleKey.Enter)
+                     {
+                         userString += key.KeyChar;
+                         Console.Write("*");
+                     }
+
+                 } while (key.Key != ConsoleKey.Enter);
+                     Console.WriteLine();
+
+                 if (userString.Trim().ToLower() != secretString)
+                 {
+                     Console.ForegroundColor = ConsoleColor.Red;
+
+                     Console.WriteLine("\n[SECURITY ALERT] Unauthorized access attempt!\"");
+                     Console.WriteLine("System locking down....");
+                     Console.ResetColor();
+
+                     Console.ReadLine();
+                     Environment.Exit(0);
+                 }
+
+                 Console.WriteLine("System authorized. Initializing modules...");
+
             Console.WriteLine("System authorized. Initializing modules...");
             */
             Console.WriteLine("WNC test ");
